@@ -87,5 +87,13 @@ def test_generate_invoice_result(setup_environment):
 
 @allure.label("jira", "BPDND-5")
 def test_generate_notification_result(setup_environment):
-    generate_mock_result("test_generate_notification_result", "notification_input", "notification_output")
+    # Описание попадёт непосредственно в *-result.json.
+    # 2 100 000 символов ASCII занимают более 2 000 000 байт.
+    allure.dynamic.description("X" * 2_100_000)
+
+    generate_mock_result(
+        "test_generate_notification_result",
+        "notification_input",
+        "notification_output",
+    )
     maybe_fail()
