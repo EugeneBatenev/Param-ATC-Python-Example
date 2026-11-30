@@ -53,15 +53,18 @@ jobs:
         allure-project-id: ${{ env.ALLURE_PROJECT_ID }}
 
     - name: Run tests with Allure
+      shell: bash
       run: |
-        allurectl watch --skip-too-big -- pytest --alluredir=${{ env.ALLURE_RESULTS }} --clean-alluredir
-        allurectl launch add-issue --current-launch --integration-id 4121 --issue-keys AE-2
-      
-   
-    - name: Save TR as files
-      if: ${{ always() }}             
-      uses: actions/upload-artifact@v4
-      with:
-        name: allure-results-${{ github.run_id }}
-        path: ${{ env.ALLURE_RESULTS }}   
-        retention-days: 1
+       allurectl watch --skip-too-big -- bash -c '
+       pytest --alluredir="$ALLURE_RESULTS" --clean-alluredir
+       test_status=$?
+
+       big_files=$(find "$ALLURE_RESULTS" -name "*-result.json" -size +2000000c)
+
+       if [ -n "$big_files" ]; then
+         echo "Result files are too large and will not be uploaded:" >&2
+         echo "$big_files" >&2
+         exit 1
+       fi
+
+       exit "$test_status" '
